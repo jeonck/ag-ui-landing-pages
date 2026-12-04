@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG-UI 1.0 — Sales Landing Pages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: #111; font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; }
+  body.ko { font-family: 'Gowun Batang', serif; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; max-width: 860px; margin: 0 auto; padding: 20px 24px; }
+  .brand { font-family: 'Playfair Display', 'Gowun Batang', serif; font-weight: 700; font-size: 20px; letter-spacing: .02em; }
+  .lang-switch { display: flex; gap: 4px; }
+  .lang-switch button { font-family: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid #111; background: #fff; color: #111; cursor: pointer; border-radius: 999px; }
+  .lang-switch button[aria-pressed="true"] { background: #111; color: #fff; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-family: 'Playfair Display', 'Gowun Batang', serif; font-size: clamp(34px, 6vw, 56px); line-height: 1.15; margin-bottom: 16px; }
+  .lede { font-size: 18px; color: #444; max-width: 640px; margin-bottom: 48px; }
+  .cards { display: grid; gap: 20px; }
+  .card { display: block; border: 1px solid #ddd; border-radius: 14px; padding: 28px; text-decoration: none; color: #111; }
+  .card:hover { border-color: #111; }
+  .card .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #666; margin-bottom: 8px; }
+  .card h2 { font-family: 'Playfair Display', 'Gowun Batang', serif; font-size: 26px; margin-bottom: 8px; }
+  .card p { color: #444; }
+  .card .go { margin-top: 14px; font-weight: 600; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 24px 48px; color: #666; font-size: 14px; }
+  footer a { color: #111; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">AG-UI 1.0</div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang-btn="ko" aria-pressed="false">KO</button>
+  </div>
+</div>
+<main>
+  <h1 data-en="AG-UI 1.0 sales landing pages" data-ko="AG-UI 1.0 판매용 랜딩페이지">AG-UI 1.0 sales landing pages</h1>
+  <p class="lede" data-en="Three pages, three formats — one protocol. AG-UI standardizes the connection between an AI agent and the user screen as a single event stream. Pick the page that fits your reader." data-ko="세 페이지, 세 가지 형식 — 하나의 프로토콜. AG-UI는 AI 에이전트와 사용자 화면 사이를 하나의 이벤트 스트림으로 표준화합니다. 읽는 사람에 맞는 페이지를 고르세요.">Three pages, three formats — one protocol. AG-UI standardizes the connection between an AI agent and the user screen as a single event stream. Pick the page that fits your reader.</p>
+  <div class="cards">
+    <a class="card" href="intro.html">
+      <div class="kicker" data-en="Format 01 — Intro" data-ko="형식 01 — 소개형">Format 01 — Intro</div>
+      <h2 data-en="What AG-UI is" data-ko="AG-UI가 뭔지">What AG-UI is</h2>
+      <p data-en="The overview: one event stream, RunAgentInput, 8 building blocks, and the ecosystem — for readers meeting AG-UI for the first time." data-ko="개요: 하나의 이벤트 스트림, RunAgentInput, 8개 빌딩블록, 생태계까지 — AG-UI를 처음 만나는 독자를 위한 페이지입니다.">The overview: one event stream, RunAgentInput, 8 building blocks, and the ecosystem — for readers meeting AG-UI for the first time.</p>
+      <div class="go" data-en="Open the intro page →" data-ko="소개형 페이지 열기 →">Open the intro page →</div>
+    </a>
+    <a class="card" href="comparison.html">
+      <div class="kicker" data-en="Format 02 — Comparison" data-ko="형식 02 — 비교형">Format 02 — Comparison</div>
+      <h2 data-en="AG-UI vs the alternatives" data-ko="AG-UI와 대안 비교">AG-UI vs the alternatives</h2>
+      <p data-en="MCP, A2A, and AG-UI cover different segments. Tables compare protocols, transports, and frameworks — for readers deciding what fits." data-ko="MCP, A2A, AG-UI는 각기 다른 구간을 맡습니다. 프로토콜·전송 방식·프레임워크를 표로 비교합니다 — 뭘 써야 할지 고르는 독자를 위한 페이지입니다.">MCP, A2A, and AG-UI cover different segments. Tables compare protocols, transports, and frameworks — for readers deciding what fits.</p>
+      <div class="go" data-en="Open the comparison page →" data-ko="비교형 페이지 열기 →">Open the comparison page →</div>
+    </a>
+    <a class="card" href="hands-on.html">
+      <div class="kicker" data-en="Format 03 — Hands-on" data-ko="형식 03 — 체험형">Format 03 — Hands-on</div>
+      <h2 data-en="Try it in 30 lines" data-ko="30줄로 바로 해보기">Try it in 30 lines</h2>
+      <p data-en="The quickstart plus a simulated event stream you can play with — for readers who want to see it run before they believe it." data-ko="퀵스타트에 직접 눌러보는 이벤트 스트림 시뮬레이터까지 — 믿기 전에 직접 돌려보고 싶은 독자를 위한 페이지입니다.">The quickstart plus a simulated event stream you can play with — for readers who want to see it run before they believe it.</p>
+      <div class="go" data-en="Open the hands-on page →" data-ko="체험형 페이지 열기 →">Open the hands-on page →</div>
+    </a>
+  </div>
+</main>
+<footer>
+  <p data-en="Source: @think.5x Threads post, Dec 3, 2026. Figures (22,487 stars, +883 that week) are as of that post. Protocol: github.com/ag-ui-protocol/ag-ui · Live demo: dojo.ag-ui.com" data-ko="출처: @think.5x Threads 글, 2026년 12월 3일. 수치(22,487 stars, 해당 주 +883)는 해당 글 기준입니다. 프로토콜: github.com/ag-ui-protocol/ag-ui · 라이브 데모: dojo.ag-ui.com">Source: @think.5x Threads post, Dec 3, 2026. Figures (22,487 stars, +883 that week) are as of that post. Protocol: github.com/ag-ui-protocol/ag-ui · Live demo: dojo.ag-ui.com</p>
+</footer>
+<script>
+(function () {
+  var strings = document.querySelectorAll('[data-en]');
+  function setLang(lang) {
+    document.documentElement.lang = lang === 'ko' ? 'ko' : 'en';
+    document.body.classList.toggle('ko', lang === 'ko');
+    strings.forEach(function (el) {
+      var v = el.getAttribute('data-' + lang);
+      if (v !== null) el.textContent = v;
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setLang(btn.getAttribute('data-lang-btn')); });
+  });
+})();
+</script>
+</body>
+</html>

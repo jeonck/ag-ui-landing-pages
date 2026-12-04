@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AG-UI — The Agent-User Interaction Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#fafaf8; --ink:#111111; --ink2:#3d3d3a; --muted:#6b6b67;
+  --line:#e7e5e0; --line2:#d8d5cf; --accent:#111111; --accent-ink:#ffffff;
+  --code-bg:#111111; --code-ink:#f5f2ec;
+  --serif:"Newsreader", Georgia, serif;
+  --sans:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101010; --bg2:#171716; --ink:#f2f0eb; --ink2:#d6d3cc; --muted:#9a978f; --line:#2a2a28; --line2:#3a3a36; --accent:#f2f0eb; --accent-ink:#101010; --code-bg:#000000; --code-ink:#f2f0eb; }
+}
+html{ scroll-behavior:auto; }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.6; -webkit-font-smoothing:antialiased; }
+html[lang="ko"] body{ font-family:"Gowun Batang", var(--sans); }
+html[lang="ko"] h1, html[lang="ko"] h2, html[lang="ko"] h3{ font-family:"Gowun Batang", serif; letter-spacing:-0.01em; }
+a{ color:inherit; }
+button, a.btn, .nav-link{ min-height:44px; }
+.wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+@media(min-width:900px){ .wrap{ padding:0 40px; } }
+
+/* top bar */
+.topbar{ position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+.topbar-in{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:60px; }
+.brand{ font-weight:700; letter-spacing:-0.02em; font-size:18px; text-decoration:none; display:flex; align-items:center; gap:10px; }
+.brand-mark{ width:28px; height:28px; border:1.5px solid var(--ink); display:grid; place-items:center; font-family:var(--mono); font-size:11px; font-weight:600; }
+.nav{ display:none; gap:4px; }
+@media(min-width:760px){ .nav{ display:flex; } }
+.nav-link{ display:inline-flex; align-items:center; padding:0 12px; font-size:13.5px; color:var(--ink2); text-decoration:none; border-radius:999px; }
+.nav-link:hover{ background:var(--bg2); color:var(--ink); }
+.lang-switch{ display:flex; border:1px solid var(--line2); border-radius:999px; overflow:hidden; position:relative; z-index:5; flex-shrink:0; }
+.lang-switch button{ border:0; background:transparent; color:var(--muted); font:600 12px var(--sans); padding:0 14px; cursor:pointer; letter-spacing:0.06em; min-width:48px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.lang-switch button[aria-pressed="true"], .lang-switch button.is-active{ background:var(--ink); color:var(--bg); }
+
+/* hero */
+.hero{ padding:72px 0 56px; border-bottom:1px solid var(--line); }
+@media(min-width:900px){ .hero{ padding:96px 0 72px; } }
+.eyebrow{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:28px; }
+.pill{ font:500 12px var(--mono); letter-spacing:0.04em; border:1px solid var(--line2); border-radius:999px; padding:7px 12px; color:var(--ink2); background:var(--bg); }
+.pill strong{ color:var(--ink); }
+h1{ font-family:var(--serif); font-weight:500; font-size:clamp(38px, 6.2vw, 68px); line-height:1.04; letter-spacing:-0.02em; margin:0 0 22px; max-width:14ch; }
+h1 em{ font-style:italic; }
+.lede{ font-size:clamp(17px,2vw,20px); line-height:1.65; color:var(--ink2); max-width:62ch; margin:0 0 32px; }
+.cta-row{ display:flex; flex-wrap:wrap; gap:12px; margin-bottom:44px; }
+.btn{ display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:600; font-size:14.5px; padding:0 22px; border-radius:999px; border:1px solid var(--ink); }
+.btn-primary{ background:var(--ink); color:var(--bg); }
+.btn-secondary{ background:transparent; color:var(--ink); }
+.btn:hover{ opacity:0.88; }
+.hero-stats{ display:grid; grid-template-columns:repeat(2,1fr); border-top:1px solid var(--line); }
+@media(min-width:760px){ .hero-stats{ grid-template-columns:repeat(4,1fr); } }
+.stat{ padding:20px 16px 4px 0; }
+.stat + .stat{ border-left:1px solid var(--line); padding-left:16px; }
+.stat b{ display:block; font-family:var(--serif); font-size:30px; font-weight:600; line-height:1; letter-spacing:-0.02em; }
+.stat span{ display:block; margin-top:8px; font-size:12.5px; line-height:1.45; color:var(--muted); }
+
+/* sections */
+section{ padding:64px 0; border-bottom:1px solid var(--line); }
+@media(min-width:900px){ section{ padding:84px 0; } }
+.sec-head{ display:grid; gap:12px; margin-bottom:36px; }
+@media(min-width:820px){ .sec-head{ grid-template-columns:180px 1fr; gap:32px; } }
+.sec-no{ font:500 12px var(--mono); letter-spacing:0.12em; color:var(--muted); text-transform:uppercase; padding-top:8px; }
+h2{ font-family:var(--serif); font-weight:500; font-size:clamp(28px,3.6vw,40px); line-height:1.15; letter-spacing:-0.02em; margin:0; max-width:22ch; }
+.sec-intro{ color:var(--ink2); font-size:16.5px; line-height:1.7; max-width:64ch; margin:14px 0 0; }
+
+/* problem */
+.problem-grid{ display:grid; gap:0; border:1px solid var(--line); }
+@media(min-width:820px){ .problem-grid{ grid-template-columns:1fr 1fr; } }
+.problem-cell{ padding:28px; }
+.problem-cell + .problem-cell{ border-top:1px solid var(--line); }
+@media(min-width:820px){ .problem-cell + .problem-cell{ border-top:0; border-left:1px solid var(--line); } }
+.problem-cell h3{ margin:0 0 10px; font-size:15px; font-weight:600; letter-spacing:-0.01em; }
+.problem-cell p{ margin:0; color:var(--ink2); font-size:15px; line-height:1.7; }
+.problem-cell.bad{ background:var(--bg2); }
+.problem-cell code, .inline-code{ font-family:var(--mono); font-size:0.88em; background:var(--bg2); border:1px solid var(--line); padding:1px 6px; border-radius:6px; }
+.problem-cell.good code{ background:var(--bg); }
+.check-list{ list-style:none; margin:16px 0 0; padding:0; display:grid; gap:8px; }
+.check-list li{ font-size:14.5px; color:var(--ink2); padding-left:22px; position:relative; }
+.check-list li::before{ content:"—"; position:absolute; left:0; color:var(--muted); }
+
+/* how it works flow */
+.flow{ display:grid; gap:12px; margin-bottom:40px; }
+@media(min-width:820px){ .flow{ grid-template-columns:1fr auto 1fr auto 1fr; align-items:stretch; } }
+.flow-step{ border:1px solid var(--ink); padding:24px; background:var(--bg); }
+.flow-step.alt{ background:var(--ink); color:var(--bg); }
+.flow-step.alt p{ color:color-mix(in srgb, var(--bg) 78%, transparent); }
+.flow-step .step-k{ font:500 11px var(--mono); letter-spacing:0.12em; text-transform:uppercase; opacity:0.65; }
+.flow-step h3{ margin:10px 0 8px; font-size:18px; font-family:var(--mono); font-weight:600; letter-spacing:-0.01em; word-break:break-word; }
+.flow-step p{ margin:0; font-size:14.5px; line-height:1.65; color:var(--ink2); }
+.flow-arrow{ display:grid; place-items:center; font-size:20px; color:var(--muted); padding:2px 0; }
+@media(min-width:820px){ .flow-arrow{ padding:0 2px; } .flow-arrow span{ transform:rotate(0deg); } }
+@media(max-width:819px){ .flow-arrow span{ transform:rotate(90deg); display:block; } }
+
+.two-col{ display:grid; gap:32px; }
+@media(min-width:820px){ .two-col{ grid-template-columns:1.2fr 0.8fr; gap:48px; } }
+.subhead{ font-size:13px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 16px; }
+html[lang="ko"] .subhead{ letter-spacing:0.02em; }
+.event-list{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.event-list li{ display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+.event-list li span:first-child{ font-family:var(--mono); font-size:13.5px; }
+.event-list li span:last-child{ color:var(--muted); font-size:13px; text-align:right; }
+.note{ font-size:13.5px; color:var(--muted); line-height:1.6; margin-top:14px; }
+.transport-box{ border:1px solid var(--line); padding:22px; background:var(--bg2); }
+.transport-box p{ margin:0 0 14px; font-size:14.5px; color:var(--ink2); line-height:1.65; }
+.transport-tags{ display:flex; flex-wrap:wrap; gap:8px; }
+.transport-tags span{ font:500 12.5px var(--mono); border:1px solid var(--line2); background:var(--bg); padding:8px 11px; border-radius:999px; }
+.positioning{ margin-top:36px; border-top:1px solid var(--line); padding-top:24px; display:grid; gap:14px; }
+@media(min-width:820px){ .positioning{ grid-template-columns:repeat(3,1fr); } }
+.pos-item{ font-size:14.5px; line-height:1.6; color:var(--ink2); }
+.pos-item b{ display:block; color:var(--ink); font-family:var(--mono); font-size:13px; margin-bottom:4px; }
+.pos-item.active{ border-left:2px solid var(--ink); padding-left:14px; }
+
+/* building blocks - editorial numbered list, not uniform cards */
+.blocks{ border-top:1px solid var(--ink); }
+.block-row{ display:grid; gap:6px; padding:26px 0; border-bottom:1px solid var(--line); }
+@media(min-width:820px){ .block-row{ grid-template-columns:64px 240px 1fr; gap:28px; align-items:baseline; } }
+.block-no{ font:500 13px var(--mono); color:var(--muted); }
+.block-row h3{ margin:0; font-size:19px; font-weight:600; letter-spacing:-0.015em; line-height:1.3; }
+.block-row p{ margin:0; color:var(--ink2); font-size:15.5px; line-height:1.7; max-width:56ch; }
+.block-row:nth-child(even){ background:transparent; }
+
+/* ecosystem */
+.eco-names{ font-family:var(--serif); font-size:clamp(22px,3vw,32px); line-height:1.5; letter-spacing:-0.01em; font-weight:500; }
+.eco-names span{ white-space:nowrap; }
+.eco-names i{ font-style:normal; color:var(--line2); padding:0 6px; }
+.eco-note{ margin-top:20px; color:var(--muted); font-size:14px; max-width:62ch; line-height:1.65; }
+
+/* proof */
+.proof{ background:var(--ink); color:var(--bg); border-bottom:none; }
+.proof .sec-no{ color:color-mix(in srgb, var(--bg) 60%, transparent); }
+.proof h2{ color:var(--bg); }
+.proof-big{ font-family:var(--serif); font-size:clamp(56px,10vw,110px); line-height:0.95; letter-spacing:-0.03em; font-weight:600; margin:8px 0 6px; }
+.proof-sub{ font-size:16px; color:color-mix(in srgb, var(--bg) 72%, transparent); max-width:58ch; line-height:1.65; }
+.proof-meta{ margin-top:28px; display:flex; flex-wrap:wrap; gap:10px 28px; font:400 13px var(--mono); color:color-mix(in srgb, var(--bg) 62%, transparent); border-top:1px solid color-mix(in srgb, var(--bg) 18%, transparent); padding-top:18px; }
+
+/* final cta */
+.final{ padding-bottom:88px; }
+.codebox{ background:var(--code-bg); color:var(--code-ink); padding:20px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin:28px 0 20px; }
+.codebox code{ font-family:var(--mono); font-size:clamp(13px,2.4vw,15.5px); word-break:break-all; }
+.copy-btn{ flex-shrink:0; border:1px solid color-mix(in srgb, var(--code-ink) 35%, transparent); background:transparent; color:var(--code-ink); font:600 13px var(--sans); padding:0 18px; border-radius:999px; cursor:pointer; min-height:44px; }
+.copy-btn:hover{ background:color-mix(in srgb, var(--code-ink) 12%, transparent); }
+.final-links{ display:flex; flex-wrap:wrap; gap:12px; }
+footer{ padding:28px 0 40px; color:var(--muted); font-size:13px; line-height:1.6; }
+footer .wrap{ display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
+footer a{ text-decoration:underline; text-underline-offset:3px; }
+
+#toTop{ position:fixed; right:18px; bottom:18px; z-index:30; width:46px; height:46px; border-radius:50%; border:1px solid var(--line2); background:var(--bg); color:var(--ink); font-size:18px; cursor:pointer; display:none; place-items:center; box-shadow:0 6px 24px rgba(0,0,0,0.10); }
+#toTop.show{ display:grid; }
+:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top"><span class="brand-mark">AG</span> AG-UI</a>
+    <nav class="nav" aria-label="Sections">
+      <a class="nav-link" href="#problem" data-en="Problem" data-ko="문제">Problem</a>
+      <a class="nav-link" href="#how" data-en="How it works" data-ko="작동 방식">How it works</a>
+      <a class="nav-link" href="#blocks" data-en="Building blocks" data-ko="빌딩블록">Building blocks</a>
+      <a class="nav-link" href="#ecosystem" data-en="Ecosystem" data-ko="생태계">Ecosystem</a>
+      <a class="nav-link" href="#start" data-en="Get started" data-ko="시작하기">Get started</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" id="btnEn" data-lang-btn="en" aria-pressed="true">EN</button>
+      <button type="button" id="btnKo" data-lang-btn="ko" aria-pressed="false">KO</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 1 HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="eyebrow">
+        <span class="pill"><span data-en="Specification" data-ko="스펙">Specification</span> <strong>1.0 — <span data-en="frozen" data-ko="동결">frozen</span></strong></span>
+        <span class="pill">★ 22,487 <span data-en="GitHub stars" data-ko="GitHub 스타">GitHub stars</span></span>
+        <span class="pill" data-en="Open protocol · Event stream" data-ko="오픈 프로토콜 · 이벤트 스트림">Open protocol · Event stream</span>
+      </div>
+      <h1 data-en="One event stream between your agent and the screen." data-ko="에이전트와 화면 사이, 이벤트 스트림 하나로.">One event stream between your agent and the screen.</h1>
+      <p class="lede" data-en="AG-UI is the Agent–User Interaction Protocol. It standardizes how an AI agent connects to a frontend — the chat, the UI it generates, the state it shares, and the moments it asks a person to decide — so you stop hand-wiring that connection for every agent you build." data-ko="AG-UI는 Agent–User Interaction Protocol입니다. AI 에이전트가 프론트엔드와 연결되는 방식 — 채팅, 에이전트가 만드는 UI, 공유하는 상태, 사람에게 결정을 묻는 순간까지 — 를 표준화해서, 에이전트를 만들 때마다 그 연결을 직접 짜지 않아도 되게 합니다.">AG-UI is the Agent–User Interaction Protocol. It standardizes how an AI agent connects to a frontend — the chat, the UI it generates, the state it shares, and the moments it asks a person to decide — so you stop hand-wiring that connection for every agent you build.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/ag-ui-protocol/ag-ui" target="_blank" rel="noopener"><span data-en="View on GitHub →" data-ko="GitHub에서 보기 →">View on GitHub →</span></a>
+        <a class="btn btn-secondary" href="https://dojo.ag-ui.com" target="_blank" rel="noopener"><span data-en="Open the live Dojo demo" data-ko="라이브 Dojo 데모 열기">Open the live Dojo demo</span></a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>1.0</b><span data-en="Spec frozen — build against a stable contract" data-ko="스펙 동결 — 안정된 규격 위에 빌드">Spec frozen — build against a stable contract</span></div>
+        <div class="stat"><b>8</b><span data-en="Event families in a single typed stream" data-ko="하나의 타입 스트림 안의 이벤트 패밀리">Event families in a single typed stream</span></div>
+        <div class="stat"><b>8</b><span data-en="Frontend building blocks, ready to compose" data-ko="조합해서 쓰는 프론트엔드 빌딩블록">Frontend building blocks, ready to compose</span></div>
+        <div class="stat"><b>22</b><span data-en="Frameworks with support, 11 with demos" data-ko="지원 프레임워크, 그중 11개는 데모 제공">Frameworks with support, 11 with demos</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 PROBLEM -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">01 — <span data-en="The problem" data-ko="문제">The problem</span></div>
+        <div>
+          <h2 data-en="Every agent ships with the same invisible plumbing job." data-ko="에이전트를 만들 때마다, 같은 배관 작업이 반복됩니다.">Every agent ships with the same invisible plumbing job.</h2>
+          <p class="sec-intro" data-en="The model is rarely the hard part. The hard part is everything between the model and the person looking at the screen — and today, each team invents it alone." data-ko="어려운 건 대개 모델이 아닙니다. 모델과 화면 앞 사람 사이에 있는 모든 것이 어렵습니다. 그리고 오늘은 팀마다 그걸 각자 새로 발명하고 있습니다.">The model is rarely the hard part. The hard part is everything between the model and the person looking at the screen — and today, each team invents it alone.</p>
+        </div>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-cell bad">
+          <h3 data-en="Without a standard" data-ko="표준이 없을 때">Without a standard</h3>
+          <p data-en="You hand-wire streaming tokens, tool calls, loading states, partial UI, approvals, and error recovery yourself. Change the framework and the wiring changes. Change the frontend and you start over. Every agent becomes a one-off integration that only its author understands." data-ko="스트리밍 토큰, 도구 호출, 로딩 상태, 부분 UI, 승인, 오류 복구를 전부 직접 연결합니다. 프레임워크를 바꾸면 배선이 바뀌고, 프론트엔드를 바꾸면 처음부터 다시 시작합니다. 모든 에이전트가 만든 사람만 이해하는 일회성 통합이 됩니다.">You hand-wire streaming tokens, tool calls, loading states, partial UI, approvals, and error recovery yourself. Change the framework and the wiring changes. Change the frontend and you start over. Every agent becomes a one-off integration that only its author understands.</p>
+          <ul class="check-list">
+            <li data-en="Custom WebSocket / polling glue per project" data-ko="프로젝트마다 따로 만드는 WebSocket·폴링 접착 코드">Custom WebSocket / polling glue per project</li>
+            <li data-en="UI state and agent state drift apart" data-ko="UI 상태와 에이전트 상태가 서로 어긋남">UI state and agent state drift apart</li>
+            <li data-en="Human approval bolted on as an afterthought" data-ko="사람의 승인은 나중에 억지로 붙이는 기능이 됨">Human approval bolted on as an afterthought</li>
+          </ul>
+        </div>
+        <div class="problem-cell good">
+          <h3 data-en="With AG-UI" data-ko="AG-UI를 쓰면">With AG-UI</h3>
+          <p data-en="One contract covers the whole conversation with the screen. Send one input, receive one typed event stream, render it. The same frontend patterns work across frameworks, and the same agent can drive different clients without a rewrite." data-ko="화면과의 전체 대화를 하나의 규격이 담당합니다. 입력 하나를 보내고, 타입이 정해진 이벤트 스트림 하나를 받아서 렌더링하면 됩니다. 같은 프론트엔드 패턴이 프레임워크를 넘나들고, 같은 에이전트가 다시 쓰지 않아도 다른 클라이언트를 구동합니다.">One contract covers the whole conversation with the screen. Send one input, receive one typed event stream, render it. The same frontend patterns work across frameworks, and the same agent can drive different clients without a rewrite.</p>
+          <ul class="check-list">
+            <li data-en="One RunAgentInput in, one event stream out" data-ko="RunAgentInput 하나를 보내고, 이벤트 스트림 하나를 받음">One RunAgentInput in, one event stream out</li>
+            <li data-en="Shared state stays in sync by design" data-ko="공유 상태는 설계 자체로 동기화 유지">Shared state stays in sync by design</li>
+            <li data-en="Approvals and tools are first-class events" data-ko="승인과 도구가 일급 이벤트로 다뤄짐">Approvals and tools are first-class events</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 HOW IT WORKS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">02 — <span data-en="How it works" data-ko="작동 방식">How it works</span></div>
+        <div>
+          <h2 data-en="Send one input. Stream events back. Render." data-ko="입력 하나를 보내고, 이벤트를 스트리밍으로 받아, 렌더링합니다.">Send one input. Stream events back. Render.</h2>
+          <p class="sec-intro" data-en="There is no session maze to learn. Your app makes one request that carries everything the agent needs, and the agent answers with a stream of small, typed events your UI already knows how to handle." data-ko="배워야 할 복잡한 세션 구조는 없습니다. 앱이 에이전트에게 필요한 모든 것을 담은 요청 하나를 보내면, 에이전트는 UI가 이미 처리할 줄 아는 작고 타입이 정해진 이벤트 스트림으로 답합니다.">There is no session maze to learn. Your app makes one request that carries everything the agent needs, and the agent answers with a stream of small, typed events your UI already knows how to handle.</p>
+        </div>
+      </div>
+
+      <div class="flow" aria-label="AG-UI flow">
+        <div class="flow-step">
+          <div class="step-k" data-en="Step 1 · Your app sends" data-ko="1단계 · 앱이 보냄">Step 1 · Your app sends</div>
+          <h3>RunAgentInput</h3>
+          <p data-en="One payload: the conversation, the tools the frontend offers, the shared state, and context. Nothing else to negotiate." data-ko="페이로드 하나에 대화, 프론트엔드가 제공하는 도구, 공유 상태, 컨텍스트가 모두 들어갑니다. 따로 협상할 것이 없습니다.">One payload: the conversation, the tools the frontend offers, the shared state, and context. Nothing else to negotiate.</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"><span>→</span></div>
+        <div class="flow-step alt">
+          <div class="step-k" data-en="Step 2 · The agent streams" data-ko="2단계 · 에이전트가 스트리밍">Step 2 · The agent streams</div>
+          <h3 data-en="Typed events" data-ko="타입 이벤트">Typed events</h3>
+          <p data-en="Text, tool calls, state patches, UI, and lifecycle signals arrive as they happen — in 8 event families. Only the run lifecycle is required." data-ko="텍스트, 도구 호출, 상태 패치, UI, 라이프사이클 신호가 일어나는 순간 도착합니다 — 8개 이벤트 패밀리로요. 필수인 것은 실행 라이프사이클뿐입니다.">Text, tool calls, state patches, UI, and lifecycle signals arrive as they happen — in 8 event families. Only the run lifecycle is required.</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"><span>→</span></div>
+        <div class="flow-step">
+          <div class="step-k" data-en="Step 3 · Your screen renders" data-ko="3단계 · 화면이 렌더링">Step 3 · Your screen renders</div>
+          <h3 data-en="Live UI" data-ko="라이브 UI">Live UI</h3>
+          <p data-en="Chat fills in token by token, generated UI appears in place, shared state updates, and the person can step in mid-run." data-ko="채팅이 토큰 단위로 채워지고, 생성된 UI가 제자리에 나타나고, 공유 상태가 업데이트되며, 사람은 실행 도중에도 개입할 수 있습니다.">Chat fills in token by token, generated UI appears in place, shared state updates, and the person can step in mid-run.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h3 class="subhead" data-en="The 8 event families" data-ko="8개 이벤트 패밀리">The 8 event families</h3>
+          <ul class="event-list">
+            <li><span>Run lifecycle</span><span data-en="Required — start, finish, error" data-ko="필수 — 시작·종료·오류">Required — start, finish, error</span></li>
+            <li><span>Text messages</span><span data-en="Streaming chat content" data-ko="스트리밍 채팅 콘텐츠">Streaming chat content</span></li>
+            <li><span>Tool calls</span><span data-en="Calls, arguments, results" data-ko="호출·인자·결과">Calls, arguments, results</span></li>
+            <li><span>State</span><span data-en="Snapshots + JSON Patch deltas" data-ko="스냅샷 + JSON Patch 델타">Snapshots + JSON Patch deltas</span></li>
+            <li><span>Reasoning</span><span data-en="Thinking, surfaced to the UI" data-ko="추론 과정을 UI에 표시">Thinking, surfaced to the UI</span></li>
+            <li><span>Lifecycle / steps</span><span data-en="Progress inside a run" data-ko="실행 내부 진행 상황">Progress inside a run</span></li>
+            <li><span>Raw / custom</span><span data-en="Your own extensions" data-ko="직접 만드는 확장">Your own extensions</span></li>
+            <li><span>Activity / special</span><span data-en="App-specific signals" data-ko="앱 전용 신호">App-specific signals</span></li>
+          </ul>
+          <p class="note" data-en="Start with the lifecycle alone and adopt the rest as your UI needs them. The stream stays the same shape either way." data-ko="라이프사이클만으로 시작하고, 나머지는 UI에 필요해질 때 하나씩 도입하세요. 어느 쪽이든 스트림의 형태는 그대로입니다.">Start with the lifecycle alone and adopt the rest as your UI needs them. The stream stays the same shape either way.</p>
+        </div>
+        <div>
+          <h3 class="subhead" data-en="Transport" data-ko="전송 방식">Transport</h3>
+          <div class="transport-box">
+            <p data-en="AG-UI runs over the web you already have. Use HTTP with Server-Sent Events for the simplest path, or the Protobuf bindings when you need a compact binary stream." data-ko="AG-UI는 이미 갖고 있는 웹 위에서 돌아갑니다. 가장 단순한 경로는 HTTP + Server-Sent Events이고, 간결한 바이너리 스트림이 필요하면 Protobuf 바인딩을 쓰면 됩니다.">AG-UI runs over the web you already have. Use HTTP with Server-Sent Events for the simplest path, or the Protobuf bindings when you need a compact binary stream.</p>
+            <div class="transport-tags"><span>HTTP + SSE</span><span>Protobuf</span></div>
+          </div>
+          <div class="positioning">
+            <div class="pos-item"><b>MCP</b><span data-en="Connects agents to tools." data-ko="에이전트를 도구와 연결합니다.">Connects agents to tools.</span></div>
+            <div class="pos-item"><b>A2A</b><span data-en="Connects agents to agents." data-ko="에이전트를 에이전트와 연결합니다.">Connects agents to agents.</span></div>
+            <div class="pos-item active"><b>AG-UI</b><span data-en="Connects agents to people, through the screen." data-ko="에이전트를 화면을 통해 사람과 연결합니다.">Connects agents to people, through the screen.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 BUILDING BLOCKS -->
+  <section id="blocks">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">03 — <span data-en="Building blocks" data-ko="빌딩블록">Building blocks</span></div>
+        <div>
+          <h2 data-en="Eight things every agent UI ends up needing." data-ko="모든 에이전트 UI가 결국 필요로 하는 여덟 가지.">Eight things every agent UI ends up needing.</h2>
+          <p class="sec-intro" data-en="These are not eight products. They are the eight recurring jobs of an agent interface, each with a defined place in the same stream." data-ko="여덟 개의 제품이 아닙니다. 에이전트 인터페이스에서 반복되는 여덟 가지 일을, 같은 스트림 안에 정해진 자리로 정리한 것입니다.">These are not eight products. They are the eight recurring jobs of an agent interface, each with a defined place in the same stream.</p>
+        </div>
+      </div>
+      <div class="blocks">
+        <div class="block-row"><div class="block-no">01</div><h3 data-en="Streaming chat" data-ko="스트리밍 채팅">Streaming chat</h3><p data-en="Replies appear as they are written, token by token, instead of arriving in one silent block at the end." data-ko="답변이 끝까지 기다렸다 한 덩어리로 오는 게 아니라, 쓰이는 대로 토큰 단위로 나타납니다.">Replies appear as they are written, token by token, instead of arriving in one silent block at the end.</p></div>
+        <div class="block-row"><div class="block-no">02</div><h3 data-en="Generative UI" data-ko="생성형 UI">Generative UI</h3><p data-en="The agent can render real interface — cards, forms, charts — inside your app, not just text about them." data-ko="에이전트가 텍스트로 설명만 하는 게 아니라, 앱 안에 카드·폼·차트 같은 실제 인터페이스를 렌더링할 수 있습니다.">The agent can render real interface — cards, forms, charts — inside your app, not just text about them.</p></div>
+        <div class="block-row"><div class="block-no">03</div><h3 data-en="Shared state" data-ko="공유 상태">Shared state</h3><p data-en="Agent and UI hold the same state. Changes travel as small JSON Patch deltas, so both sides stay in sync without resending everything." data-ko="에이전트와 UI가 같은 상태를 공유합니다. 변경은 작은 JSON Patch 델타로 오가서, 전체를 다시 보내지 않아도 양쪽이 동기화를 유지합니다.">Agent and UI hold the same state. Changes travel as small JSON Patch deltas, so both sides stay in sync without resending everything.</p></div>
+        <div class="block-row"><div class="block-no">04</div><h3 data-en="Frontend tools" data-ko="프론트엔드 도구">Frontend tools</h3><p data-en="The agent can call functions that live in your frontend — open a panel, fill a field, run a local action — as ordinary tool calls." data-ko="에이전트가 프론트엔드에 있는 함수 — 패널 열기, 필드 채우기, 로컬 액션 실행 — 를 일반적인 도구 호출처럼 부를 수 있습니다.">The agent can call functions that live in your frontend — open a panel, fill a field, run a local action — as ordinary tool calls.</p></div>
+        <div class="block-row"><div class="block-no">05</div><h3 data-en="Human in the loop" data-ko="휴먼 인 더 루프">Human in the loop</h3><p data-en="The run can pause for a person: approve this, edit that, choose between options — then continue with their answer in context." data-ko="실행이 사람을 위해 멈출 수 있습니다. 승인하고, 수정하고, 선택지 중 고르면 — 그 답을 컨텍스트에 담아 이어서 진행합니다.">The run can pause for a person: approve this, edit that, choose between options — then continue with their answer in context.</p></div>
+        <div class="block-row"><div class="block-no">06</div><h3 data-en="Reasoning" data-ko="추론 표시">Reasoning</h3><p data-en="The agent's thinking can be shown as its own stream, so people see progress and intent instead of a spinner." data-ko="에이전트의 사고 과정을 별도 스트림으로 보여줄 수 있어서, 사람은 스피너 대신 진행 상황과 의도를 봅니다.">The agent's thinking can be shown as its own stream, so people see progress and intent instead of a spinner.</p></div>
+        <div class="block-row"><div class="block-no">07</div><h3 data-en="Subagents" data-ko="서브에이전트">Subagents</h3><p data-en="Work delegated to subagents surfaces in the same UI, so a team of agents still feels like one coherent product." data-ko="서브에이전트에게 위임한 작업도 같은 UI에 나타나서, 에이전트 팀이 하나의 일관된 제품처럼 느껴집니다.">Work delegated to subagents surfaces in the same UI, so a team of agents still feels like one coherent product.</p></div>
+        <div class="block-row"><div class="block-no">08</div><h3 data-en="Multimodal" data-ko="멀티모달">Multimodal</h3><p data-en="More than text can travel the stream — the interface is ready for the inputs and outputs your agent actually uses." data-ko="텍스트보다 많은 것이 스트림을 오갈 수 있습니다. 인터페이스가 에이전트가 실제로 쓰는 입출력에 준비되어 있습니다.">More than text can travel the stream — the interface is ready for the inputs and outputs your agent actually uses.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ECOSYSTEM -->
+  <section id="ecosystem">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">04 — <span data-en="Ecosystem" data-ko="생태계">Ecosystem</span></div>
+        <div>
+          <h2 data-en="Your framework is probably already in." data-ko="쓰고 있는 프레임워크, 아마 이미 들어와 있습니다.">Your framework is probably already in.</h2>
+        </div>
+      </div>
+      <p class="eco-names"><span>LangChain</span><i>·</i><span>CrewAI</span><i>·</i><span>Google ADK</span><i>·</i><span>AWS Strands</span><i>·</i><span>Mastra</span><i>·</i><span>Claude Agent SDK</span><i>·</i><span>CopilotKit</span></p>
+      <p class="eco-note" data-en="11 frameworks ship with runnable demos in the Dojo, and 22 have AG-UI support in total. Pick the demo closest to your stack, open it live, and read the event stream it produces — that is the fastest way to understand the protocol." data-ko="11개 프레임워크가 Dojo에서 바로 실행되는 데모를 제공하고, 전체로는 22개가 AG-UI를 지원합니다. 내 스택과 가장 가까운 데모를 골라 라이브로 열고, 그 데모가 만드는 이벤트 스트림을 읽어보세요. 프로토콜을 이해하는 가장 빠른 방법입니다.">11 frameworks ship with runnable demos in the Dojo, and 22 have AG-UI support in total. Pick the demo closest to your stack, open it live, and read the event stream it produces — that is the fastest way to understand the protocol.</p>
+      <div class="cta-row" style="margin-top:28px; margin-bottom:0;">
+        <a class="btn btn-secondary" href="https://dojo.ag-ui.com" target="_blank" rel="noopener"><span data-en="Browse the Dojo demos" data-ko="Dojo 데모 둘러보기">Browse the Dojo demos</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 SOCIAL PROOF -->
+  <section class="proof">
+    <div class="wrap">
+      <div class="sec-no">05 — <span data-en="Adoption" data-ko="도입 현황">Adoption</span></div>
+      <div class="proof-big">22,487</div>
+      <p class="proof-sub" data-en="GitHub stars — and still climbing fast: +883 in a single week. Teams are not waiting for a vendor roadmap; they are adopting an open protocol with a frozen 1.0 spec they can build on today." data-ko="GitHub 스타 수입니다. 그리고 빠르게 오르는 중입니다 — 한 주에 +883. 팀들은 벤더의 로드맵을 기다리지 않고, 오늘 바로 빌드할 수 있는 동결된 1.0 스펙의 오픈 프로토콜을 도입하고 있습니다.">GitHub stars — and still climbing fast: +883 in a single week. Teams are not waiting for a vendor roadmap; they are adopting an open protocol with a frozen 1.0 spec they can build on today.</p>
+      <div class="proof-meta">
+        <span data-en="Figures as of Dec 3, 2026 · @think.5x" data-ko="수치 기준: 2026년 12월 3일 · @think.5x">Figures as of Dec 3, 2026 · @think.5x</span>
+        <span>github.com/ag-ui-protocol/ag-ui</span>
+        <span data-en="Spec 1.0 frozen" data-ko="스펙 1.0 동결">Spec 1.0 frozen</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 FINAL CTA -->
+  <section id="start" class="final" style="border-bottom:none;">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-no">06 — <span data-en="Get started" data-ko="시작하기">Get started</span></div>
+        <div>
+          <h2 data-en="Scaffold a working agent UI in one command." data-ko="명령어 하나로, 작동하는 에이전트 UI를 시작하세요.">Scaffold a working agent UI in one command.</h2>
+          <p class="sec-intro" data-en="The starter scaffolds a CopilotKit (Next.js) app — or a terminal client, if you want the protocol without the browser first. Run it, open it, and watch your first event stream." data-ko="스타터는 CopilotKit(Next.js) 앱을 만들어줍니다. 브라우저 없이 프로토콜부터 보고 싶다면 터미널 클라이언트도 고를 수 있습니다. 실행하고, 열고, 첫 이벤트 스트림을 확인하세요.">The starter scaffolds a CopilotKit (Next.js) app — or a terminal client, if you want the protocol without the browser first. Run it, open it, and watch your first event stream.</p>
+        </div>
+      </div>
+      <div class="codebox">
+        <code id="npxCmd">npx create-ag-ui-app@latest</code>
+        <button class="copy-btn" type="button" id="copyBtn">Copy</button>
+      </div>
+      <div class="final-links">
+        <a class="btn btn-primary" href="https://github.com/ag-ui-protocol/ag-ui" target="_blank" rel="noopener"><span data-en="Star & read the spec on GitHub" data-ko="GitHub에서 스타 & 스펙 읽기">Star &amp; read the spec on GitHub</span></a>
+        <a class="btn btn-secondary" href="https://dojo.ag-ui.com" target="_blank" rel="noopener"><span data-en="Try the live Dojo" data-ko="라이브 Dojo 체험하기">Try the live Dojo</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-en="AG-UI — Agent-User Interaction Protocol. An open protocol; this page is an introduction, not the spec." data-ko="AG-UI — Agent-User Interaction Protocol. 오픈 프로토콜이며, 이 페이지는 스펙이 아닌 소개입니다.">AG-UI — Agent-User Interaction Protocol. An open protocol; this page is an introduction, not the spec.</span>
+    <span><a href="https://github.com/ag-ui-protocol/ag-ui" target="_blank" rel="noopener">GitHub</a> · <a href="https://dojo.ag-ui.com" target="_blank" rel="noopener">Dojo</a></span>
+  </div>
+</footer>
+
+<button id="toTop" type="button" aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+  'use strict';
+  var currentLang = 'en';
+
+  function setLang(lang){
+    if(lang !== 'ko' && lang !== 'en') lang = 'en';
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    var btns = document.querySelectorAll('[data-lang-btn]');
+    for(var b=0;b<btns.length;b++){
+      var isActive = btns[b].getAttribute('data-lang-btn') === lang;
+      btns[b].setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      if(isActive) btns[b].classList.add('is-active'); else btns[b].classList.remove('is-active');
+    }
+    var nodes = document.querySelectorAll('[data-en]');
+    for(var i=0;i<nodes.length;i++){
+      var txt = lang==='ko' ? nodes[i].getAttribute('data-ko') : nodes[i].getAttribute('data-en');
+      if(txt !== null) nodes[i].textContent = txt;
+    }
+    document.title = lang==='ko' ? 'AG-UI — 에이전트-사용자 상호작용 프로토콜' : 'AG-UI — The Agent-User Interaction Protocol';
+    var cb = document.getElementById('copyBtn');
+    if(cb && cb.getAttribute('data-state') !== 'copied'){
+      cb.textContent = lang==='ko' ? '복사' : 'Copy';
+    }
+  }
+  window.setLang = setLang;
+
+  function copyCmd(){
+    var cmdEl = document.getElementById('npxCmd');
+    var btn = document.getElementById('copyBtn');
+    if(!cmdEl || !btn) return;
+    var text = cmdEl.textContent.replace(/\s+/g,' ').trim();
+    function done(){
+      btn.setAttribute('data-state','copied');
+      btn.textContent = currentLang==='ko' ? '복사됨 ✓' : 'Copied ✓';
+      setTimeout(function(){ btn.removeAttribute('data-state'); btn.textContent = currentLang==='ko' ? '복사' : 'Copy'; }, 2000);
+    }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
+  }
+
+  function init(){
+    var langBtns = document.querySelectorAll('[data-lang-btn]');
+    for(var i=0;i<langBtns.length;i++){
+      (function(btn){
+        btn.addEventListener('click', function(ev){
+          ev.preventDefault();
+          setLang(btn.getAttribute('data-lang-btn'));
+        });
+      })(langBtns[i]);
+    }
+    var copyBtn = document.getElementById('copyBtn');
+    if(copyBtn) copyBtn.addEventListener('click', copyCmd);
+    var toTop = document.getElementById('toTop');
+    if(toTop){
+      toTop.addEventListener('click', function(){ window.scrollTo(0,0); });
+      window.addEventListener('scroll', function(){
+        if(window.scrollY > 600) toTop.classList.add('show'); else toTop.classList.remove('show');
+      }, {passive:true});
+    }
+    setLang('en');
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
